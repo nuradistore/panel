@@ -1,0 +1,31 @@
+UPDATE V5 - NOXA FLOTING AI + PERPANJANG KEY
+=============================================
+Produk baru (kategori ke-5): Noxa Floting AI
+- Gambar produk: data/config.ts -> noxaStore.image (URL png/jpg, ganti kapan saja)
+- Harga & paket: data/noxa-products.ts
+    1 Hari Rp3.000 | 7 Hari Rp15.000 | 1 Tahun Rp25.000 | Bebas Hari Rp3.000/hari (2 hari = Rp6.000)
+- Harga dihitung ulang di SERVER (tidak bisa diubah dari browser).
+- Pembelian: QRIS Sakurupiah seperti produk lain -> key dibuat otomatis -> tampil di invoice + dikirim ke email.
+- Key disimpan di MongoDB db "key", collection "noxa_floting_ai" (sama dengan Crate Key Developer),
+  jadi langsung valid di /api/noxa/verify.
+
+Perpanjang Key:
+- TAMU (belum login): menu "Perpanjang Key" di navbar (titik tiga/hamburger) -> halaman /perpanjang
+- MEMBER (sudah login): menu itu disembunyikan; perpanjang key ada di halaman Profil (/account),
+  blok "Perpanjang Key Noxa AI" di bawah Crate Key (Crate Key tetap khusus Developer). Navbar di Riwayat/Garansi mengecek login lewat /api/auth/me sehingga menu itu juga hilang untuk member. Member yang buka /perpanjang
+  otomatis diarahkan ke Profil.
+- Masukkan key -> (opsional tombol Cek) -> pilih durasi -> bayar QRIS.
+- TANPA email: bukti perpanjangan hanya tampil di layar invoice (tidak dikirim ke Gmail).
+- Key diperiksa sebelum QR dibuat (key salah / revoked / permanen / sudah lewat 7 hari tenggang ditolak).
+- Perpanjangan idempotent per transaksi (callback + polling bersamaan tidak menambah 2x).
+- Key yang masih aktif: durasi ditambah dari tanggal habis. Key habis (masa tenggang): dihitung dari sekarang.
+- Key belum pernah dipakai: durasi ditambahkan, masa aktif tetap mulai saat key dipakai.
+
+File baru : data/noxa-products.ts, components/noxa-products.tsx, components/noxa-extend-form.tsx,
+            app/perpanjang/page.tsx, app/actions/noxa-extend.ts
+File diubah: data/config.ts, data/store-categories.ts, lib/noxa-key.ts, lib/payments.ts, lib/email-service.ts,
+            lib/telegram-service.ts, app/actions/create-payment.ts, app/actions/check-payment.ts,
+            components/panel-form.tsx, confirmation-dialog.tsx, storefront-home.tsx, info-section.tsx, faq.tsx,
+            qr-payment.tsx, invoice-details.tsx, navbar.tsx, product-catalog.tsx,
+            app/store/page.tsx, app/invoice/[id]/page.tsx, app/account/page.tsx
+Tidak perlu env baru. Jalankan seperti biasa: npm install && npm run build
